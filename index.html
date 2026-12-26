@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Decode and validate Indian CIN and LLPIN identifiers — a professional format checker. No MCA record lookup."
+    />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>CIN &amp; LLPIN Checker — format validation and decoding</title>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header" aria-label="Site header">
+      <div class="container header-inner">
+        <span class="product-name">CIN &amp; LLPIN Checker</span>
+        <span class="header-tag">Format checker</span>
+      </div>
+    </header>
+
+    <main id="main" class="container">
+      <!-- Hero -->
+      <section class="hero" aria-labelledby="hero-title">
+        <h1 id="hero-title">Understand any Indian company identifier at a glance</h1>
+        <p class="hero-lede">
+          Paste one CIN or LLPIN per line.
+        </p>
+        <p class="hero-note">
+          This tool checks the identifier’s format and explains the fields encoded in it. It does
+          <strong>not</strong> verify live MCA records.
+        </p>
+      </section>
+
+      <!-- Input panel -->
+      <section class="panel input-panel" aria-labelledby="input-title">
+        <h2 id="input-title">Enter identifiers</h2>
+
+        <label for="identifiers" class="field-label">Enter CINs or LLPINs</label>
+        <textarea
+          id="identifiers"
+          class="identifier-input"
+          rows="8"
+          spellcheck="false"
+          placeholder="L17110MH1973PLC019786&#10;AAA-1234"
+        ></textarea>
+        <p class="field-help">One identifier per line. Blank lines are ignored.</p>
+
+        <div class="input-meta">
+          <span id="line-count" class="line-count" aria-live="polite">0 of 500 identifiers</span>
+          <span class="limit-hint">Limit: 500 identifiers per check.</span>
+        </div>
+
+        <div class="input-actions">
+          <button type="button" id="check-btn" class="btn btn-primary">Check identifiers</button>
+          <button type="button" id="sample-btn" class="btn btn-secondary">Load sample</button>
+          <button type="button" id="clear-btn" class="btn btn-ghost" disabled>Clear</button>
+        </div>
+      </section>
+
+      <!-- Summary (hidden until first check) -->
+      <section id="summary-panel" class="panel summary-panel" hidden aria-labelledby="summary-title">
+        <h2 id="summary-title">Summary</h2>
+        <div id="summary-body"></div>
+      </section>
+
+      <!-- Results -->
+      <section
+        id="results-section"
+        class="panel results-panel"
+        aria-labelledby="results-title"
+        aria-live="polite"
+      >
+        <h2 id="results-title">Results</h2>
+        <p id="results-announce" class="sr-only" role="status"></p>
+
+        <div class="results-toolbar">
+          <div class="filter-group" role="group" aria-label="Filter by status">
+            <button type="button" class="chip is-active" data-filter="all" aria-pressed="true">All</button>
+            <button type="button" class="chip" data-filter="valid" aria-pressed="false">Valid</button>
+            <button type="button" class="chip" data-filter="invalid" aria-pressed="false">Invalid</button>
+          </div>
+          <label class="entity-filter">
+            <span class="field-label">Entity</span>
+            <select id="entity-filter" class="select">
+              <option value="all">All entities</option>
+              <option value="Company">Companies</option>
+              <option value="LLP">LLPs</option>
+            </select>
+          </label>
+          <label class="search-field">
+            <span class="field-label" id="search-label">Search results</span>
+            <input type="search" id="result-search" class="text-input" placeholder="Filter by identifier…" />
+          </label>
+        </div>
+
+        <div class="results-actions" id="results-actions" hidden>
+          <button type="button" id="copy-all-btn" class="btn btn-secondary">Copy results</button>
+          <button type="button" id="csv-btn" class="btn btn-secondary">Download CSV</button>
+          <span id="copy-feedback" class="copy-feedback" role="status" aria-live="polite"></span>
+        </div>
+
+        <div id="results" class="results"></div>
+        <p id="results-empty" class="empty-state">Your results will appear here.</p>
+      </section>
+
+      <!-- How it works -->
+      <section id="how-it-works" class="panel info-panel" aria-labelledby="how-title">
+        <h2 id="how-title">How it works</h2>
+        <div class="info-grid">
+          <div class="info-card">
+            <h3>CIN structure (21 characters)</h3>
+            <ul class="info-list">
+              <li><strong>L / U</strong> — listed or unlisted (as encoded)</li>
+              <li><strong>5 digits</strong> — industry / activity code (00000 = diversified)</li>
+              <li><strong>2 letters</strong> — state / UT of the RoC</li>
+              <li><strong>4 digits</strong> — incorporation year</li>
+              <li><strong>3 letters</strong> — company classification (PLC, PTC, …)</li>
+              <li><strong>6 digits</strong> — RoC registration number</li>
+            </ul>
+          </div>
+          <div class="info-card">
+            <h3>LLPIN structure</h3>
+            <p class="info-text">
+              LLPINs use the documented <code>AAA-1234</code> shape (three letters, hyphen, four
+              digits). They do not encode state, year, or listing status — those fields are shown
+              as “Not encoded in LLPIN” rather than guessed.
+            </p>
+          </div>
+          <div class="info-card">
+            <h3>Format check vs. official verification</h3>
+            <p class="info-text">
+              A structurally valid identifier only proves it matches the documented pattern. It does
+              not prove the company or LLP is active, genuine, or present in MCA records. No MCA
+              lookup happens here — every result is labeled accordingly.
+            </p>
+          </div>
+        </div>
+        <p class="info-sources">
+          Rules and sources: <a href="/docs/validation-rules.md">docs/validation-rules.md</a>
+          (kept with the source repository).
+        </p>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <p class="footer-name">CIN &amp; LLPIN Checker</p>
+        <p class="footer-note">A format and decoding utility; not an MCA record lookup.</p>
+        <p class="footer-link">
+          <!-- Replace this placeholder with your real repo URL before pushing -->
+          <a id="repo-link" href="https://github.com/USERNAME/cin-checker"
+            >GitHub repository</a
+          >
+        </p>
+      </div>
+    </footer>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

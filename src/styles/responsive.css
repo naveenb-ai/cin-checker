@@ -1,0 +1,84 @@
+/* Mobile-first: stack toolbars, reduce padding, comfortable touch targets */
+
+@media (max-width: 768px) {
+  .container {
+    padding: 0 var(--space-4);
+  }
+
+  .hero {
+    padding: var(--space-5) 0 var(--space-4);
+  }
+
+  .panel {
+    padding: var(--space-4);
+  }
+
+  .results-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .filter-group {
+    flex-wrap: wrap;
+  }
+
+  .search-field .text-input {
+    min-width: 0;
+    width: 100%;
+  }
+
+  /* Comfortable touch targets on mobile */
+  .chip,
+  .text-input,
+  .select,
+  .btn-small {
+    min-height: 44px;
+  }
+
+  .entity-filter {
+    width: 100%;
+  }
+
+  .entity-filter .select {
+    width: 100%;
+  }
+
+  /* Result cards read best stacked; fields drop to one column */
+  .card-fields {
+    grid-template-columns: 1fr;
+  }
+
+  .results-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .results-actions .btn {
+    width: 100%;
+  }
+}
+
+/* Ensure no horizontal overflow at narrow widths */
+@media (max-width: 420px) {
+  .input-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .input-actions .btn {
+    width: 100%;
+  }
+
+  .card-header .btn-small {
+    width: auto;
+  }
+}
+
+/* Respect reduced motion: disable the smooth scroll and transitions */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
