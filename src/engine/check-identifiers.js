@@ -64,20 +64,35 @@ function deriveSummary(results) {
     total,
     valid,
     invalid: total - valid,
+    duplicates: results.filter((r) => r.isDuplicate).length,
     companies: results.filter((r) => r.decoded?.entityType === 'Company').length,
     llps: results.filter((r) => r.decoded?.entityType === 'LLP').length,
   };
 }
 
 export function checkIdentifiers(rawText, { limit = 500 } = {}) {
-  const { lines, blankLineCount, exceededLimit } = parseBulkInput(rawText, { maxLines: limit });
-  const results = lines.map(processLine);
-  const summary = deriveSummary(results);
-  const limitMessage = exceededLimit
-    ? `Input limit is ${limit} identifiers — ${lines.length} provided. Please shorten your list.`
-    : null;
+  const { lines, blankLineCount } = parseBulkInput(rawText, { maxLines: limit });
 
-  return { results, summary, blankLineCount, exceededLimit, limitMessage };
+  // Cap: process the first `limit` lines, skip the rest, and say so.
+  const skipped = lines.length - limit;
+  const seen = new Set();
+  const results = lines.slice(0, limit).map((line) => {
+    const result = processLine(line);
+    if (seen.has(result.normalizedInput)) {
+      result.isDuplicate = true;
+    } else {
+      seen.add(result.normalizedInput);
+    }
+    return result;
+  });
+
+  const summary = deriveSummary(results);
+  const limitMessage =
+    skipped > 0
+      ? `Processed ${limit} of ${lines.length} — ${skipped} skipped (limit is ${limit} per check.)`
+      : null;
+
+  return { results, summary, blankLineCount, exceededLimit: skipped > 0, limitMessage };
 }
 
 export default checkIdentifiers;

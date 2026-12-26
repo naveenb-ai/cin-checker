@@ -27,12 +27,18 @@ export function formatResult(result) {
     statusLabel = 'Invalid';
   }
 
+  const decoded = result.decoded || {};
+  // An invalid record can still carry decoded fields ("partial decode") —
+  // the UI flags these so users know the fields may be unreliable.
+  const partialDecode = !result.isValid && result.type !== 'UNKNOWN' && Object.keys(decoded).length > 1;
+
   return {
     ...result,
     statusLabel,
     errorsText: (result.errors || []).map((e) => e.message).join(' '),
     warningsText: (result.warnings || []).join(' '),
     verificationNote: VERIFICATION_NOTE,
+    partialDecode,
   };
 }
 

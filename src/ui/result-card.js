@@ -52,13 +52,28 @@ export function renderResultCard(result, onCopy) {
   badge.className = `badge badge-${tone}`;
   badge.textContent = view.statusLabel;
 
+  const badges = [badge];
+  if (result.isDuplicate) {
+    const dup = document.createElement('span');
+    dup.className = 'badge badge-duplicate';
+    dup.textContent = 'Duplicate';
+    badges.push(dup);
+  }
+  if (view.partialDecode) {
+    const partial = document.createElement('span');
+    partial.className = 'badge badge-partial';
+    partial.title = 'This record failed format validation; the decoded fields below are best-effort and may be unreliable.';
+    partial.textContent = 'Partial decode — record is invalid, fields may be unreliable';
+    badges.push(partial);
+  }
+
   const copyBtn = document.createElement('button');
   copyBtn.type = 'button';
   copyBtn.className = 'btn btn-ghost btn-small card-copy';
   copyBtn.textContent = 'Copy';
   copyBtn.setAttribute('aria-label', `Copy result for ${view.normalizedInput}`);
 
-  header.append(idBlock, badge, copyBtn);
+  header.append(idBlock, ...badges, copyBtn);
   card.append(header);
 
   const meta = document.createElement('p');

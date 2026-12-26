@@ -25,8 +25,13 @@
 ## Why the pipeline rejects internal spaces explicitly
 In Phase 3, `validateCin` alone treated a 22-character string containing an internal space as a length failure — misleading to the user. The pipeline in `check-identifiers.js` now runs `normalize` **before** classification; `normalize` flags `hasInternalWhitespace` and the pipeline short-circuits to a specific `UNKNOWN_FORMAT` error ("Internal spaces are not allowed in identifiers…") before the string reaches the CIN validator. This is the only place that rejection lives, so the validator itself stays a pure 21-char checker.
 
-## Why the cap is 500
-PRD §5.1C sets a "reasonable MVP cap, e.g. 500 non-empty lines." 500 is the value chosen: at roughly 21 characters per CIN, that is ~10 KB of input and ~10 K result objects in the DOM — comfortably fast for a static browser page, and a hard ceiling that prevents the user from accidentally pasting 50 000 rows and freezing the tab. The cap is enforced in `parseBulkInput({ maxLines })`; exceeding it sets `exceededLimit: true` and displays a message, it never silently truncates.
+## Why the cap is 500 (and why it truncates, not warns)
+PRD §5.1C sets a "reasonable MVP cap, e.g. 500 non-empty lines." 500 is the value chosen: at roughly 21 characters per CIN, that is ~10 KB of input and ~10 K result objects in the DOM — comfortably fast for a static browser page, and a hard ceiling that prevents the user from accidentally pasting 50 000 rows and freezing the tab.
+
+`checkIdentifiers` processes the **first 500** non-empty identifiers and skips the rest. This is a deliberate product decision, not an MCA rule: processing all 50 000 lines in the DOM is the very freeze the cap exists to prevent, and "we warned you but did it anyway" gives the user no real information. Instead the summary panel shows an explicit note — "Processed 500 of N — M skipped (limit is 500 per check.)" — so nothing is silent, and the skipped count tells the user exactly how much they should paste next time.
+
+## Why duplicates are tagged, not deduplicated
+If the same normalized identifier appears on more than one line, subsequent occurrences are flagged with a "Duplicate" tag and counted in the summary ("N duplicates"). Each row keeps its own result: deduplicating silently would hide lines the user actually pasted, and a bulk check is the place to *show* repeated identifiers, not to remove them.
 
 ## Why `FLC` = "Foreign Company (Public)" and not "Financial Lease Company"
 A common misreading of the 3-letter CIN segment treats `FLC` as "Financial Lease Company." MOSPI's CIN documentation explicitly defines `FLC` as the classification code for a **public limited foreign company incorporated in India** (e.g., a foreign PLC that has registered with the RoC). This project follows that definition. If a different meaning is later confirmed in an MCA source, the data entry in `company-category-codes.js` is the single place to update.

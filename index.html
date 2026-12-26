@@ -95,9 +95,10 @@
           </label>
         </div>
 
-        <div class="results-actions" id="results-actions" hidden>
-          <button type="button" id="copy-all-btn" class="btn btn-secondary">Copy results</button>
-          <button type="button" id="csv-btn" class="btn btn-secondary">Download CSV</button>
+        <div class="results-actions" id="results-actions">
+          <button type="button" id="copy-all-btn" class="btn btn-secondary" disabled>Copy results</button>
+          <button type="button" id="csv-btn" class="btn btn-secondary" disabled>Download CSV</button>
+          <button type="button" id="json-btn" class="btn btn-secondary" disabled>Download JSON</button>
           <span id="copy-feedback" class="copy-feedback" role="status" aria-live="polite"></span>
         </div>
 
@@ -141,6 +142,41 @@
           Rules and sources: <a href="/docs/validation-rules.md">docs/validation-rules.md</a>
           (kept with the source repository).
         </p>
+
+        <details class="rules-panel">
+          <summary class="rules-summary">Active rules &amp; sources</summary>
+          <ul class="info-list rules-list">
+            <li>
+              <a class="rules-term" href="/docs/validation-rules.md"><strong>CIN layout</strong></a> — 21
+              characters: L/U · 5-digit industry · 2-letter state/UT · 4-digit year · 3-letter
+              category · 6-digit registration number.
+            </li>
+            <li>
+              <a class="rules-term" href="/docs/validation-rules.md"><strong>State-code aliases</strong></a> — historical
+              codes map to the modern one (<code>OD</code> → OR, <code>TS</code> → TG, <code>CT</code> → CG,
+              <code>UR</code> → UK, <code>DH</code>/<code>DN</code> → DD); <code>UT</code> = Uttarakhand and
+              also flags the generic-UT ambiguity.
+            </li>
+            <li>
+              <a class="rules-term" href="/docs/validation-rules.md"><strong>Company categories</strong></a> — GOI,
+              SGC, PLC, PTC, FLC (Foreign Company (Public)), FTC, ULL, ULT, GAP, GAT, NPL, OPC.
+            </li>
+            <li>
+              <a class="rules-term" href="/docs/validation-rules.md"><strong>Future years</strong></a> — an
+              incorporation year later than the current year is reported as implausible.
+            </li>
+            <li>
+              <a class="rules-term" href="/docs/validation-rules.md"><strong>LLPIN</strong></a> —
+              <code>AAA-1234</code> is canonical; a missing hyphen is accepted with a warning. State,
+              year and listing are not encoded and shown as such.
+            </li>
+            <li>
+              <a class="rules-term" href="/docs/validation-rules.md"><strong>Scope</strong></a> — every check is
+              local format validation. MCA records are not queried, and no result claims official
+              verification.
+            </li>
+          </ul>
+        </details>
       </section>
     </main>
 

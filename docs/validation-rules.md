@@ -116,7 +116,8 @@ Any unrecognized 3-letter code → `CIN_UNKNOWN_CATEGORY` error with the raw cod
 ## 2. LLPIN Structure
 
 - **Canonical form:** `AAA-1234` (3 letters + hyphen + 4 digits).
-- **Normalization:** Hyphenless input `AAA1234` is accepted and normalized to `AAA-1234`, with a warning added to the result.
+- **Normalization:** Hyphenless input `AAA1234` is accepted and normalized to `AAA-1234`, with a warning added to the result. Normalization (trim → uppercase → hyphen insertion) runs *before* validation; the validator itself only ever sees the canonical shape, which keeps `validateLlpin` a pure format check.
+- **`AAA-1234` is a synthetic test shape, not a real LLP.** It is used in samples and tests purely as a documented, unambiguous *shape* of a valid LLPIN; it does not identify any specific LLP, and this tool does not claim otherwise.
 - **Fields not encoded:** LLPINs do not encode state, year, listing status, or company category. These fields are displayed as "Not encoded in LLPIN", never guessed.
 - *Source:* [MCA Find LLPIN service](https://www.mca.gov.in/content/mca/global/en/mca/fo-llp-services/find-llpin.html).
 
@@ -127,6 +128,7 @@ Any unrecognized 3-letter code → `CIN_UNKNOWN_CATEGORY` error with the raw cod
 1. **Format validation ≠ MCA verification.** A structurally valid identifier proves only that it matches the documented pattern. It does **not** prove the entity exists, is active, or is in good standing. The UI displays: *"Format validated locally. MCA records have not been checked."* on every result.
 2. **Unrecognized codes** produce a specific error rather than a guess. The raw code is preserved in the result.
 3. **No live MCA lookup.** This MVP has zero network calls; all validation is client-side.
+4. **Duplicate tagging and the 500-identifier cap are product decisions, not MCA rules.** No MCA source says "an identifier may appear N times" or "only check 500 identifiers." The app *chooses* to tag repeated identifiers as duplicates and to process only the first 500 non-empty lines (skipping the rest, with an explicit note), because that is the safe, fast behavior for a static browser page. These choices are documented in [`decisions.md`](./decisions.md), not in any MCA document.
 
 ---
 

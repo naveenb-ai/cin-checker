@@ -36,20 +36,20 @@ describe('checkIdentifiers', () => {
     expect(codes).not.toContain('CIN_INVALID_LENGTH');
   });
 
-  it('reports exceededLimit and a message for 501 lines', () => {
+  it('caps at 500 for 501 lines: processes 500, skips 1, explicit message', () => {
     const text = Array.from({ length: 501 }, (_, i) => `AAA-${String(i + 1).padStart(4, '0')}`).join('\n');
     const { exceededLimit, limitMessage, results } = checkIdentifiers(text);
     expect(exceededLimit).toBe(true);
-    expect(limitMessage).toMatch(/Input limit is 500 identifiers/);
-    // Not silently truncated — all rows still processed
-    expect(results).toHaveLength(501);
+    expect(results).toHaveLength(500);
+    expect(limitMessage).toBe('Processed 500 of 501 — 1 skipped (limit is 500 per check.)');
   });
 
-  it('does not exceed the limit at exactly 500 lines', () => {
+  it('processes all 500 lines with no skip message', () => {
     const text = Array.from({ length: 500 }, (_, i) => `AAA-${String(i + 1).padStart(4, '0')}`).join('\n');
-    const { exceededLimit, limitMessage } = checkIdentifiers(text);
+    const { exceededLimit, limitMessage, results } = checkIdentifiers(text);
     expect(exceededLimit).toBe(false);
     expect(limitMessage).toBeNull();
+    expect(results).toHaveLength(500);
   });
 
   it('handles all-blank input: zero results, blank lines counted', () => {
@@ -65,6 +65,24 @@ describe('checkIdentifiers', () => {
     expect(results).toHaveLength(3);
     expect(summary.total).toBe(3);
     expect(results.map((r) => r.normalizedInput)).toEqual(['AAA-1234', 'AAA-1234', 'AAA-1234']);
+  });
+
+  it('tags subsequent duplicate occurrences and counts them in the summary', () => {
+    const { results, summary } = checkIdentifiers('AAA-1234\nAAA-1234\nBBB-2222\nAAA-1234');
+    expect(results.map((r) => r.isDuplicate)).toEqual([undefined, true, undefined, true]);
+    expect(summary.duplicates).toBe(2);
+  });
+
+  it('reports a single duplicate for 3 rows with one repeated identifier', () => {
+    const { results, summary } = checkIdentifiers('AAA-1234\nBBB-2222\nAAA-1234');
+    expect(results).toHaveLength(3);
+    expect(results.map((r) => r.isDuplicate)).toEqual([undefined, undefined, true]);
+    expect(summary.duplicates).toBe(1);
+  });
+
+  it('counts zero duplicates when no identifier repeats', () => {
+    const { summary } = checkIdentifiers('AAA-1234\nBBB-2222');
+    expect(summary.duplicates).toBe(0);
   });
 
   it('handles empty string input', () => {

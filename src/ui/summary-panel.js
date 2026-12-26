@@ -26,6 +26,7 @@ export function renderSummaryPanel(container, summary, { blankLineCount, limitMe
     statCard('Processed', summary.total),
     statCard('Valid format', summary.valid, 'valid'),
     statCard('Invalid', summary.invalid, summary.invalid > 0 ? 'invalid' : 'default'),
+    statCard('Duplicates', summary.duplicates ?? 0, (summary.duplicates ?? 0) > 0 ? 'invalid' : 'default'),
     statCard('Companies', summary.companies),
     statCard('LLPs', summary.llps),
   );

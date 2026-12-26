@@ -2,10 +2,15 @@
  * Convert an array of validation result objects into a CSV string.
  *
  * Columns are fixed (originalInput, normalizedInput, type, isValid, errors,
- * warnings, entityType, and decoded fields). Fields containing commas,
- * quotes, or newlines are wrapped in double quotes; internal quotes are
- * doubled. There is deliberately NO "MCA status" column.
+ * warnings, entityType, and decoded fields). EVERY data cell is wrapped in
+ * double quotes; internal quotes are doubled. Values starting with
+ * `=`, `+`, `-`, `@` or a tab are apostrophe-prefixed so spreadsheets
+ * cannot execute them as formulas. There is deliberately NO "MCA status"
+ * column. An empty result array yields no content (the UI disables the
+ * button instead of downloading a header-only file).
  */
+
+import { quoteCell } from './export-cells.js';
 
 const COLUMNS = [
   'originalInput',
@@ -24,14 +29,6 @@ const COLUMNS = [
   'companyCategoryName',
   'registrationNumber',
 ];
-
-function escapeCell(value) {
-  const text = value == null ? '' : String(value);
-  if (/[",\n\r]/.test(text)) {
-    return '"' + text.replace(/"/g, '""') + '"';
-  }
-  return text;
-}
 
 function rowValues(result) {
   const d = result.decoded || {};
@@ -56,13 +53,14 @@ function rowValues(result) {
 }
 
 export function exportCsv(results) {
-  if (!Array.isArray(results)) {
-    return COLUMNS.join(',');
+  if (!Array.isArray(results) || results.length === 0) {
+    // No data to download — the UI disables the button in this case.
+    return '';
   }
   const lines = [COLUMNS.join(',')];
   for (const result of results) {
     const values = rowValues(result);
-    lines.push(COLUMNS.map((col) => escapeCell(values[col])).join(','));
+    lines.push(COLUMNS.map((col) => quoteCell(values[col])).join(','));
   }
   return lines.join('\n');
 }

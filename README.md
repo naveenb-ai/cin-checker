@@ -55,6 +55,12 @@ npm test           # run the full Vitest suite once
 npm run test:watch # run in watch mode
 ```
 
+The suite currently covers **91 tests across 10 files**, spanning every
+validation rule, the bulk pipeline (cap, duplicates, whitespace
+rejection), export formatting (CSV/JSON, formula neutralization), and the
+filter/search logic. There is no CI pipeline or badge in this repository —
+run `npm test` locally before committing.
+
 ## Build
 
 ```bash

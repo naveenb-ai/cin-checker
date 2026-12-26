@@ -6,6 +6,8 @@ import './styles/responsive.css';
 
 import { checkIdentifiers } from './engine/check-identifiers.js';
 import { exportCsv } from './utils/export-csv.js';
+import { exportJson } from './utils/export-json.js';
+import { neutralizeFormula } from './utils/export-cells.js';
 import { bindInputPanel } from './ui/input-panel.js';
 import { renderSummaryPanel } from './ui/summary-panel.js';
 import { renderResultList, filterResults } from './ui/result-list.js';
@@ -25,7 +27,6 @@ const summaryBody = document.getElementById('summary-body');
 const resultsSection = document.getElementById('results-section');
 const resultsContainer = document.getElementById('results');
 const resultsEmpty = document.getElementById('results-empty');
-const resultsActions = document.getElementById('results-actions');
 
 const filterChips = Array.from(document.querySelectorAll('.chip[data-filter]'));
 const entityFilter = document.getElementById('entity-filter');
@@ -33,16 +34,38 @@ const resultSearch = document.getElementById('result-search');
 
 const copyAllBtn = document.getElementById('copy-all-btn');
 const csvBtn = document.getElementById('csv-btn');
+const jsonBtn = document.getElementById('json-btn');
 const copyFeedback = document.getElementById('copy-feedback');
 
 // ---- State (only the processed batch is kept; nothing is persisted) ----
 let currentResults = [];
 const filters = { status: 'all', entity: 'all', search: '' };
 
+function updateExportButtons() {
+  const hasResults = currentResults.length > 0;
+  copyAllBtn.disabled = !hasResults;
+  csvBtn.disabled = !hasResults;
+  jsonBtn.disabled = !hasResults;
+}
+
+function resetFilters() {
+  filters.status = 'all';
+  filters.entity = 'all';
+  filters.search = '';
+  resultSearch.value = '';
+  entityFilter.value = 'all';
+  filterChips.forEach((c) => {
+    const active = c.dataset.filter === 'all';
+    c.classList.toggle('is-active', active);
+    c.setAttribute('aria-pressed', String(active));
+  });
+  redrawResults();
+}
+
 function redrawResults() {
   const visible = filterResults(currentResults, filters);
   resultsEmpty.hidden = currentResults.length > 0;
-  renderResultList(resultsContainer, visible, { onCopy: copyOne });
+  renderResultList(resultsContainer, visible, { onCopy: copyOne, onResetFilters: resetFilters });
 }
 
 function showCopyFeedback(message) {
@@ -91,51 +114,51 @@ function copyOne(result, btn) {
 }
 
 function copyAll() {
+  // originalInput/normalizedInput are user-controlled — neutralize the
+  // tab-separated text so it can't be executed as a formula if pasted into a sheet.
   const lines = currentResults.map((r) => [
-    r.originalInput,
-    r.normalizedInput,
+    neutralizeFormula(r.originalInput),
+    neutralizeFormula(r.normalizedInput),
     r.type,
     r.isValid ? 'Valid' : 'Invalid',
-    (r.errors?.map((e) => e.message) || []).join('; '),
+    neutralizeFormula((r.errors?.map((e) => e.message) || []).join('; ')),
   ].join('\t'));
   copyText(lines.join('\n')).then((ok) =>
     showCopyFeedback(ok ? `Copied ${currentResults.length} result${currentResults.length === 1 ? '' : 's'}.` : 'Copy failed.'),
   );
 }
 
-function downloadCsv() {
-  const csv = exportCsv(currentResults);
-  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+function downloadFile(content, filename, mime) {
+  const blob = new Blob([content], { type: mime });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = 'cin-llpin-results.csv';
+  a.download = filename;
   document.body.append(a);
   a.click();
   a.remove();
   URL.revokeObjectURL(url);
+}
+
+function downloadCsv() {
+  downloadFile(exportCsv(currentResults), 'cin-llpin-results.csv', 'text/csv;charset=utf-8;');
   showCopyFeedback('CSV downloaded.');
+}
+
+function downloadJson() {
+  downloadFile(exportJson(currentResults), 'cin-llpin-results.json', 'application/json');
+  showCopyFeedback('JSON downloaded.');
 }
 
 function runCheck(rawText) {
   const { results, summary, blankLineCount, limitMessage } = checkIdentifiers(rawText, { limit: LIMIT });
   currentResults = results;
-  filters.status = 'all';
-  filters.entity = 'all';
-  filters.search = '';
-  resultSearch.value = '';
-  entityFilter.value = 'all';
-  filterChips.forEach((c) => {
-    const active = c.dataset.filter === 'all';
-    c.classList.toggle('is-active', active);
-    c.setAttribute('aria-pressed', String(active));
-  });
+  resetFilters();
 
   resultsSection.hidden = false;
-  resultsActions.hidden = results.length === 0;
+  updateExportButtons();
   renderSummaryPanel(summaryBody, summary, { blankLineCount, limitMessage });
   summaryPanel.hidden = false;
-  redrawResults();
 
   // Announce the outcome for assistive tech (aria-live polite)
   document.getElementById('results-announce').textContent =
@@ -180,3 +203,4 @@ resultSearch.addEventListener('input', () => {
 
 copyAllBtn.addEventListener('click', copyAll);
 csvBtn.addEventListener('click', downloadCsv);
+jsonBtn.addEventListener('click', downloadJson);

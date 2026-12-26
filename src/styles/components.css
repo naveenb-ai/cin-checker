@@ -430,3 +430,61 @@
   font-size: 0.85rem;
   color: var(--text-muted);
 }
+
+/* ---- Active rules & sources panel ---- */
+.rules-panel {
+  margin-top: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-muted);
+  padding: var(--space-3) var(--space-4);
+}
+
+.rules-summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.rules-list {
+  margin: var(--space-3) 0 0;
+  gap: var(--space-2);
+}
+
+.rules-list .rules-term {
+  text-decoration: none;
+  color: inherit;
+}
+
+.rules-list .rules-term strong {
+  color: var(--text);
+}
+
+.rules-list .rules-term:hover strong {
+  text-decoration: underline;
+}
+
+/* ---- Duplicate + partial-decode badges ---- */
+.badge-duplicate {
+  background: var(--surface-muted);
+  color: var(--text-muted);
+  border: 1px solid var(--border-strong);
+}
+
+.badge-partial {
+  background: var(--warning);
+  color: #fff;
+}
+
+/* ---- Filter reset ---- */
+.filter-reset {
+  background: none;
+  border: none;
+  padding: 0;
+  margin-top: var(--space-1);
+  font: inherit;
+  font-size: 0.85rem;
+  color: var(--accent-strong);
+  cursor: pointer;
+  text-decoration: underline;
+}
