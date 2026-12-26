@@ -139,39 +139,45 @@
           </div>
         </div>
         <p class="info-sources">
-          Rules and sources: <a href="/docs/validation-rules.md">docs/validation-rules.md</a>
-          (kept with the source repository).
+          Rules and sources:
+          <a
+            href="https://github.com/naveenb-ai/cin-checker/blob/main/docs/validation-rules.md"
+            target="_blank"
+            rel="noopener"
+            >docs/validation-rules.md</a
+          >
+          (in the source repository).
         </p>
 
         <details class="rules-panel">
           <summary class="rules-summary">Active rules &amp; sources</summary>
           <ul class="info-list rules-list">
             <li>
-              <a class="rules-term" href="/docs/validation-rules.md"><strong>CIN layout</strong></a> — 21
+              <a class="rules-term" href="https://github.com/naveenb-ai/cin-checker/blob/main/docs/validation-rules.md" target="_blank" rel="noopener"><strong>CIN layout</strong></a> — 21
               characters: L/U · 5-digit industry · 2-letter state/UT · 4-digit year · 3-letter
               category · 6-digit registration number.
             </li>
             <li>
-              <a class="rules-term" href="/docs/validation-rules.md"><strong>State-code aliases</strong></a> — historical
+              <a class="rules-term" href="https://github.com/naveenb-ai/cin-checker/blob/main/docs/validation-rules.md" target="_blank" rel="noopener"><strong>State-code aliases</strong></a> — historical
               codes map to the modern one (<code>OD</code> → OR, <code>TS</code> → TG, <code>CT</code> → CG,
               <code>UR</code> → UK, <code>DH</code>/<code>DN</code> → DD); <code>UT</code> = Uttarakhand and
               also flags the generic-UT ambiguity.
             </li>
             <li>
-              <a class="rules-term" href="/docs/validation-rules.md"><strong>Company categories</strong></a> — GOI,
+              <a class="rules-term" href="https://github.com/naveenb-ai/cin-checker/blob/main/docs/validation-rules.md" target="_blank" rel="noopener"><strong>Company categories</strong></a> — GOI,
               SGC, PLC, PTC, FLC (Foreign Company (Public)), FTC, ULL, ULT, GAP, GAT, NPL, OPC.
             </li>
             <li>
-              <a class="rules-term" href="/docs/validation-rules.md"><strong>Future years</strong></a> — an
+              <a class="rules-term" href="https://github.com/naveenb-ai/cin-checker/blob/main/docs/validation-rules.md" target="_blank" rel="noopener"><strong>Future years</strong></a> — an
               incorporation year later than the current year is reported as implausible.
             </li>
             <li>
-              <a class="rules-term" href="/docs/validation-rules.md"><strong>LLPIN</strong></a> —
+              <a class="rules-term" href="https://github.com/naveenb-ai/cin-checker/blob/main/docs/validation-rules.md" target="_blank" rel="noopener"><strong>LLPIN</strong></a> —
               <code>AAA-1234</code> is canonical; a missing hyphen is accepted with a warning. State,
               year and listing are not encoded and shown as such.
             </li>
             <li>
-              <a class="rules-term" href="/docs/validation-rules.md"><strong>Scope</strong></a> — every check is
+              <a class="rules-term" href="https://github.com/naveenb-ai/cin-checker/blob/main/docs/validation-rules.md" target="_blank" rel="noopener"><strong>Scope</strong></a> — every check is
               local format validation. MCA records are not queried, and no result claims official
               verification.
             </li>
